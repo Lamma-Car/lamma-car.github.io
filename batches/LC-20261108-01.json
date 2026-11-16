@@ -30,12 +30,13 @@
     },
     {
       "code": "vr29mc",
-      "status": "assigned",
+      "status": "active",
       "contact": {
         "name_ar": "الفريد",
         "name_en": "alfred",
         "phone": "+201158379812",
-        "whatsapp": true
+        "whatsapp": true,
+        "consent_date": "2026-11-11"
       },
       "updated": "2026-11-11"
     },

@@ -186,9 +186,15 @@
     },
     {
       "code": "x25pht",
-      "status": "available",
-      "contact": null,
-      "updated": "2026-11-10"
+      "status": "active",
+      "contact": {
+        "name_ar": "احمد محمد",
+        "name_en": "ahmed mo",
+        "phone": "+201002933308",
+        "whatsapp": true,
+        "consent_date": "2026-11-16"
+      },
+      "updated": "2026-11-16"
     },
     {
       "code": "9xurng",
