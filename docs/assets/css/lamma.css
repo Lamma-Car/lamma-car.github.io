@@ -127,9 +127,10 @@ main {
   color: var(--muted);
 }
 
+.who { min-width: 0; }
 .name {
-  margin: 14px 0 0;
-  font-size: clamp(28px, 8vw, 34px);
+  margin: 2px 0 0;
+  font-size: clamp(24px, 7vw, 30px);
   line-height: 1.25;
   font-weight: 700;
   overflow-wrap: anywhere;
@@ -188,3 +189,58 @@ html[dir="rtl"] .phone { text-align: right; }
   color: rgba(255,255,255,.55);
   padding-bottom: 4px;
 }
+
+/* ---- Contact page v2: number never shown; WhatsApp quick messages and/or links ---- */
+.contact .person { margin-bottom: 18px; }
+.away {
+  display: flex; gap: 12px; align-items: flex-start;
+  margin: 0 0 18px; padding: 12px 14px;
+  border-radius: 18px; background: #fff1ea; color: #8a2f0f;
+}
+.away svg { width: 22px; height: 22px; flex: none; margin-top: 2px; }
+.away b { display: block; font-size: 13px; }
+.away p { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.sec + .sec { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 18px; }
+.sec h2 { margin: 0; font-size: 18px; font-weight: 700; }
+.hint { margin: 2px 0 12px; color: var(--muted); font-size: 14px; }
+.quick { display: grid; gap: 8px; margin-bottom: 12px; }
+.qbtn {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 52px; padding: 8px 14px;
+  border-radius: 16px; border: 1.5px solid var(--line); background: var(--soft);
+  color: var(--ink); text-decoration: none; font-weight: 700; font-size: 16px;
+  -webkit-tap-highlight-color: transparent;
+}
+.qbtn i {
+  font-style: normal; display: grid; place-items: center;
+  width: 34px; height: 34px; border-radius: 11px; background: #fff; border: 1px solid var(--line);
+  font-size: 18px; flex: none;
+}
+.qbtn:active { transform: translateY(1px); border-color: var(--orange); }
+.btn-wa { width: 100%; }
+.backup {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  margin-top: 12px; padding: 10px 12px; border-radius: 16px; background: var(--soft);
+  font-weight: 700;
+}
+.bbtn {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px;
+  border-radius: 999px; background: var(--wa); color: #fff; text-decoration: none; font-size: 15px;
+}
+.links { display: grid; gap: 8px; margin-top: 12px; }
+.lbtn {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 58px; padding: 10px 14px;
+  border-radius: 16px; border: 1.5px solid var(--line); background: #fff;
+  color: var(--ink); text-decoration: none;
+}
+.lbtn svg { width: 24px; height: 24px; flex: none; color: var(--orange); }
+.lbtn > span { display: grid; min-width: 0; }
+.lbtn b { font-size: 16px; }
+.lbtn small {
+  color: var(--muted); font-size: 12px; direction: ltr; unicode-bidi: isolate; text-align: start;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+html[dir="rtl"] .lbtn small { text-align: right; }
+.qbtn:focus-visible, .lbtn:focus-visible, .bbtn:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+

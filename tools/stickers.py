@@ -27,6 +27,9 @@ QR_Y = 21.5                # mm, bottom edge of the QR
 BAND = 13.5                # mm, navy footer band height
 LOGO_W = 70.0              # mm
 LOGO_FILE = Path(__file__).resolve().parent / "brand" / "lamma-logo.png"
+# Sticker wording (also shown in tools/admin.html sticker previews, which use brand/sticker-base.png).
+HEADLINE = "عايز صاحب العربية؟"
+SUBLINE = "امسح الكود وكلمه فورا"
 
 # Brand colours from the official logo: navy #0E1428, orange #FD5D27.
 NAVY = CMYKColor(0.90, 0.80, 0.40, 0.75)
@@ -123,9 +126,9 @@ def draw_sticker(c, ox, oy, code, qr, mirrored=False, bleed=BLEED):
     lh = lw * LOGO_RATIO
     c.drawImage(_logo(), (W - lw) / 2 * mm, (H - 7.0 - lh) * mm, lw * mm, lh * mm, mask="auto")
 
-    # call to action
-    _center(c, ar("امسح الرمز للتواصل مع صاحب السيارة"), "Plex-Bold", 12.2, 93.2, NAVY, max_w=80)
-    _center(c, "Scan to contact the vehicle owner", "Plex", 8.2, 88.9, MUTED, max_w=80)
+    # headline: tells passers-by what the code is for, readable from a distance
+    _center(c, ar(HEADLINE), "Plex-Bold", 18, 92.6, NAVY, max_w=82)
+    _center(c, ar(SUBLINE), "Plex-Bold", 11, 86.6, ORANGE, max_w=80)
 
     # QR on white; the white around it is the quiet zone (>= 4 modules)
     if qr is not None:
@@ -235,7 +238,12 @@ def render_master(code, qr, out_dir, font_dir):
     c.showPage()
     c.save()
     dieline_pdf(out_dir / "lamma-sticker-90x130-dieline.pdf")
-    base_pdf(Path(__file__).resolve().parent / "brand" / "sticker-base.pdf")
+    brand = Path(__file__).resolve().parent / "brand"
+    base_pdf(brand / "sticker-base.pdf")
+    try:
+        base_png(brand / "sticker-base.pdf", brand / "sticker-base.png")
+    except Exception as e:  # pdftoppm (poppler) not installed: the PNG base is optional
+        print("note: sticker-base.png not updated (%s)" % e)
 
 
 def base_pdf(path):
@@ -248,3 +256,10 @@ def base_pdf(path):
     draw_sticker(c, BLEED, BLEED, None, None, False)
     c.showPage()
     c.save()
+
+
+def base_png(pdf_path, png_path, dpi=300):
+    """Raster copy of the sticker base (with bleed) for PNG stickers made in tools/admin.html."""
+    import subprocess
+    stem = str(png_path)[:-4]
+    subprocess.run(["pdftoppm", "-r", str(dpi), "-png", "-singlefile", str(pdf_path), stem], check=True)

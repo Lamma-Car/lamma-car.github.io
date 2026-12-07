@@ -12,7 +12,7 @@ So the rule is simple: **only enter a person's name and number once they've agre
 
 ## What the project does to limit exposure
 
-- A scan opens one page with one person's name and mobile number only. No vehicle details, plate, address, photo or other records exist in the data at all.
+- A scan opens one page with one person's name and the contact options they chose (WhatsApp buttons and/or links). The number is not displayed, but it is inside the WhatsApp links and WhatsApp shows it once someone writes. No vehicle details, plate, address, photo or other records exist in the data at all.
 - The website has no list, search, index or shared data file. Each page contains only its own record.
 - Non-active codes (available, assigned, inactive) and unknown codes all show the same "unavailable" page, with no contact data in the HTML.
 - Codes are random 6-character strings, not sequential numbers, so you can't reach other people's pages by counting.
@@ -26,7 +26,7 @@ These reduce casual exposure. They are **not** access control: someone browsing 
 
 Before activating, tell the person plainly, and get their agreement (message or signed form, kept outside the repository):
 
-> "Your name and mobile number will be shown on a public web page that opens when someone scans the sticker on your car. They will also be stored in a public GitHub repository. You can ask us to remove them at any time."
+> "Your name, your WhatsApp contact (the number is not displayed but WhatsApp shows it to anyone who messages you) and any links you give us will be on a public web page that opens when someone scans the sticker on your car. They will also be stored in a public GitHub repository. You can ask us to remove them at any time."
 
 Record it with `--consent`. Keep the actual consent evidence off GitHub.
 

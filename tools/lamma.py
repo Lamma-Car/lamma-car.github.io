@@ -38,8 +38,45 @@ CODE_LEN = 6
 CODE_RE = re.compile(r"^[%s]{%d}$" % (ALPHABET, CODE_LEN))
 STATUSES = ("available", "assigned", "active", "inactive")
 
-WA_TEXT_AR = "مرحباً، وصلت لرقمك من ملصق لمّة كار على سيارتك."
-WA_TEXT_EN = "Hello, I found your number on the Lamma Car sticker on your car."
+# Contact pages: the phone number is never displayed and there is no call button.
+# WhatsApp buttons (ready-made messages) and/or the customer's own links. Keep in sync with tools/admin.html.
+PREFIX_AR = "أهلًا 👋 (من ملصق لمّة كار على عربيتك)"
+PREFIX_EN = "Hi 👋 (from the Lamma Car sticker on your car)"
+QUICK = [
+    ("🚗", "عربيتك قافلة عليّا", "عربيتك قافلة عليّا، ممكن تحرّكها لو سمحت؟ 🙏", "Your car is blocking me", "Your car is blocking mine — could you please move it? 🙏"),
+    ("💡", "نور عربيتك والع", "نور عربيتك والع، الحق قبل البطارية ما تخلص 💡", "Your lights are on", "Your car lights are on — the battery may run down 💡"),
+    ("🪟", "شباك عربيتك مفتوح", "شباك عربيتك مفتوح 🪟", "Your window is open", "Your car window is open 🪟"),
+    ("🚨", "الونش جاي", "الونش جاي على الشارع، الحق عربيتك 🚨", "Tow truck nearby", "A tow truck is on the street — please check your car 🚨"),
+    ("👀", "فيه حاجة في عربيتك", "فيه حاجة في عربيتك محتاج تشوفها 👀", "Something about your car", "There is something about your car you should check 👀"),
+]
+LINK_TYPES = [
+    ("instagram", r"(^|\.)instagram\.com$"),
+    ("facebook", r"(^|\.)(facebook\.com|fb\.com|fb\.me)$"),
+    ("tiktok", r"(^|\.)tiktok\.com$"),
+    ("x", r"(^|\.)(x\.com|twitter\.com)$"),
+    ("linkedin", r"(^|\.)linkedin\.com$"),
+    ("youtube", r"(^|\.)(youtube\.com|youtu\.be)$"),
+    ("snapchat", r"(^|\.)snapchat\.com$"),
+    ("telegram", r"^(t\.me|telegram\.me)$"),
+    ("maps", r"^(maps\.app\.goo\.gl|maps\.google\.[a-z.]+)$"),
+]
+LINK_LABEL = {
+    "instagram": ("Instagram", "Instagram"), "facebook": ("Facebook", "Facebook"), "tiktok": ("TikTok", "TikTok"), "x": ("X", "X"),
+    "linkedin": ("LinkedIn", "LinkedIn"), "youtube": ("YouTube", "YouTube"), "snapchat": ("Snapchat", "Snapchat"), "telegram": ("Telegram", "Telegram"),
+    "maps": ("المكان على الخريطة", "Location on map"), "website": ("الموقع", "Website"),
+}
+ICON = {
+    "instagram": '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".9" fill="currentColor"/>',
+    "facebook": '<path d="M14.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H8.9v3h2.6V21"/>',
+    "tiktok": '<path d="M14 3.5v11.2a3.8 3.8 0 1 1-3.8-3.8"/><path d="M14 3.5c.4 2.6 2.2 4.4 5 4.6"/>',
+    "x": '<path d="M4.5 4.5l15 15M19.5 4.5l-15 15"/>',
+    "linkedin": '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.5V16M8 7.6v.1M11.5 16v-5.5M11.5 13c0-1.6 1-2.6 2.3-2.6s2.2.9 2.2 2.6V16"/>',
+    "youtube": '<rect x="2.8" y="5.5" width="18.4" height="13" rx="3.5"/><path d="M10.2 9.2v5.6l4.8-2.8z" fill="currentColor"/>',
+    "snapchat": '<path d="M12 3.8c2.8 0 4.6 2 4.6 4.8v2.3l1.8-.5-.6 1.9 1.7 1.3c-1 .9-2.3 1.2-3 1.4-.3 1.2-.6 2-1.9 2-1 0-1.4.9-2.6.9s-1.6-.9-2.6-.9c-1.3 0-1.6-.8-1.9-2-.7-.2-2-.5-3-1.4l1.7-1.3-.6-1.9 1.8.5V8.6c0-2.8 1.8-4.8 4.6-4.8z"/>',
+    "telegram": '<path d="M20.5 4 3.5 11l5.6 2.1L19 6.5l-7.4 8.1.2 5 3.1-3.4 3.7 2.8z"/>',
+    "maps": '<path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+    "website": '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.2 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.2-3.5-8.5s1.1-6.1 3.5-8.5z"/>',
+}
 
 
 # --------------------------------------------------------------------------- utils
@@ -197,27 +234,92 @@ def home_page(assets):
     return page(body, assets, "لمّة كار", "Lamma Car")
 
 
+def wa_link(phone, text):
+    # same encoding as JavaScript encodeURIComponent (tools/admin.html builds identical pages)
+    return "https://wa.me/%s?text=%s" % (phone[1:], urllib.parse.quote(text, safe="-_.!~*'()"))
+
+
+def has_whatsapp(c):
+    return bool(c.get("phone")) and c.get("whatsapp", True) is not False
+
+
+def link_host(url):
+    m = re.match(r"^https://([^/?#:]+)", url, re.I)
+    return m.group(1).lower() if m else ""
+
+
+def link_type(url):
+    host = re.sub(r"^www\.", "", link_host(url))
+    for name, rx in LINK_TYPES:
+        if re.search(rx, host):
+            return name
+    if re.match(r"^(www\.)?google\.[a-z.]+$", link_host(url)) and re.match(r"^https://[^/]+/maps", url, re.I):
+        return "maps"
+    return "website"
+
+
+def link_short(url):
+    s = re.sub(r"^https://", "", url, flags=re.I)
+    s = re.sub(r"^www\.", "", s, flags=re.I)
+    s = re.sub(r"[?#].*$", "", s)
+    s = re.sub(r"/+$", "", s)
+    return s[:41] + "…" if len(s) > 42 else s
+
+
 def contact_page(rec, assets):
+    esc = html.escape
     c = rec["contact"]
     name_ar = c.get("name_ar") or c.get("name_en")
     name_en = c.get("name_en") or c.get("name_ar")
-    digits = c["phone"][1:]
-    wa = ""
-    if c.get("whatsapp", True):
-        wa = fill(tpl("whatsapp.html"), {
-            "WA_AR": "https://wa.me/%s?text=%s" % (digits, urllib.parse.quote(WA_TEXT_AR)),
-            "WA_EN": "https://wa.me/%s?text=%s" % (digits, urllib.parse.quote(WA_TEXT_EN)),
+    links = c.get("links") or []
+    away = fill(tpl("away.html"), {"TEXT": esc(c["away_message"])}) if c.get("away_message") else ""
+    whatsapp = ""
+    if has_whatsapp(c):
+        quick = "".join(
+            '        <a class="qbtn ar" href="%s" rel="noopener"><i aria-hidden="true">%s</i><span>%s</span></a>\n'
+            '        <a class="qbtn en" href="%s" rel="noopener"><i aria-hidden="true">%s</i><span>%s</span></a>\n' % (
+                esc(wa_link(c["phone"], PREFIX_AR + "\n" + q[2])), q[0], esc(q[1]),
+                esc(wa_link(c["phone"], PREFIX_EN + "\n" + q[4])), q[0], esc(q[3]))
+            for q in QUICK)
+        backup = ""
+        if c.get("backup_phone") and c.get("backup_label"):
+            backup = ('      <div class="backup"><span class="ar">مش بيرد؟</span><span class="en">No reply?</span>'
+                      '<a class="bbtn ar" href="%s" rel="noopener">ابعت لـ %s</a>'
+                      '<a class="bbtn en" href="%s" rel="noopener">Message %s</a></div>\n' % (
+                          esc(wa_link(c["backup_phone"], PREFIX_AR)), esc(c["backup_label"]),
+                          esc(wa_link(c["backup_phone"], PREFIX_EN)), esc(c["backup_label"])))
+        whatsapp = fill(tpl("whatsapp.html"), {
+            "QUICK": quick,
+            "WA_AR": esc(wa_link(c["phone"], PREFIX_AR)),
+            "WA_EN": esc(wa_link(c["phone"], PREFIX_EN)),
+            "BACKUP": backup,
+        })
+    links_html = ""
+    if links:
+        items = ""
+        for url in links:
+            t = link_type(url)
+            lab = LINK_LABEL[t]
+            items += ('        <a class="lbtn" href="%s" target="_blank" rel="noopener noreferrer nofollow">'
+                      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg>'
+                      '<span><b><span class="ar">%s</span><span class="en">%s</span></b><small>%s</small></span></a>\n' % (
+                          esc(url), ICON[t], esc(lab[0]), esc(lab[1]), esc(link_short(url))))
+        only = not has_whatsapp(c)
+        links_html = fill(tpl("links.html"), {
+            "TITLE_AR": "تواصل معاه من هنا" if only else "لينكات",
+            "TITLE_EN": "Reach them here" if only else "Links",
+            "ITEMS": items,
         })
     body = fill(tpl("contact.html"), {
-        "INITIAL_AR": html.escape(first_letter(name_ar)),
-        "INITIAL_EN": html.escape(first_letter(name_en)),
-        "NAME_AR": html.escape(name_ar),
-        "NAME_EN": html.escape(name_en),
-        "PHONE_DISPLAY": html.escape(format_phone(c["phone"])),
-        "TEL": c["phone"],
-        "WHATSAPP": wa.rstrip("\n"),
+        "INITIAL_AR": esc(first_letter(name_ar)),
+        "INITIAL_EN": esc(first_letter(name_en)),
+        "NAME_AR": esc(name_ar),
+        "NAME_EN": esc(name_en),
+        "AWAY": away,
+        "WHATSAPP": whatsapp,
+        "LINKS": links_html,
     })
-    return page(body, assets, "تواصل مع صاحب السيارة · لمّة كار", "Contact the owner · Lamma Car")
+    return page(body, assets, "تواصل مع صاحب العربية · لمّة كار", "Contact the owner · Lamma Car")
 
 
 def build_site(cfg, quiet=False):
@@ -238,10 +340,11 @@ def build_site(cfg, quiet=False):
             target = qdir / code / "index.html"
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(out, encoding="utf-8")
-    # Remove folders for codes that are no longer in any batch (should not normally happen).
+    # Folders for codes that are not in any batch are LEFT IN PLACE: a printed sticker may still point
+    # to them (deleting would break that sticker). They are only reported.
     for d in qdir.iterdir():
-        if d.is_dir() and d.name not in known:
-            shutil.rmtree(d)
+        if d.is_dir() and d.name not in known and not quiet:
+            print("note: docs/q/%s is not in any batch (kept as is)" % d.name)
     (DOCS / "index.html").write_text(home_page("assets/"), encoding="utf-8")
     # 404 page is served for any unknown path, at any depth, so it needs absolute asset paths.
     (DOCS / "404.html").write_text(unavailable_page(base_path(cfg["site_url"]) + "assets/"), encoding="utf-8")

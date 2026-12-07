@@ -2,7 +2,9 @@
 
 One QR code → one contact page → one registered person.
 
-A sticker on the inside of a car's rear windshield carries a QR code. Scanning it opens a small contact card with the owner's name, mobile number, a **Call** button and a **WhatsApp** button. Nothing else.
+A sticker on the inside of a car's rear windshield carries a QR code. Scanning it opens a small contact card with the owner's name and the ways to reach them that the customer chose: **WhatsApp** (ready-made messages such as "your car is blocking me" plus "write a message"), **links** (Instagram, Facebook, TikTok, website, Google Maps…), or **both**. The phone number is **never displayed** and there is no call button; it is only used inside the WhatsApp links (WhatsApp shows it in the chat once someone sends a message). Optional: a backup WhatsApp contact ("no reply? message my brother") and a short away note.
+
+**Admin:** https://lamma-car.github.io/admin/ (same as `tools/admin.html`). Every change is published right away.
 
 The whole product is static files hosted free on **GitHub Pages**. There is no server, database, login or build step on GitHub. All management (batches, assigning contacts, QR images, sticker PDFs) happens on the owner's own computer: in the admin page `tools/admin.html` (opens in the browser and publishes straight to GitHub), or with the equivalent Python script.
 
