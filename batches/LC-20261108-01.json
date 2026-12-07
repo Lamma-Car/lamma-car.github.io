@@ -30,7 +30,7 @@
     },
     {
       "code": "vr29mc",
-      "status": "active",
+      "status": "inactive",
       "contact": {
         "name_ar": "الفريد",
         "name_en": "alfred",
@@ -38,7 +38,7 @@
         "whatsapp": true,
         "consent_date": "2026-11-11"
       },
-      "updated": "2026-11-11"
+      "updated": "2026-12-07"
     },
     {
       "code": "8tx9af",
